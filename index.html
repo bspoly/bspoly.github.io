@@ -59,14 +59,20 @@
   .card:hover { transform: translateY(-3px); border-color: var(--accent); background: var(--panel-hi); }
   .card[hidden] { display: none; }
   .art {
-    height: 108px; position: relative; overflow: hidden;
-    background:
-      radial-gradient(120% 140% at 85% 0%, color-mix(in srgb, var(--accent) 70%, transparent), transparent 60%),
-      linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, var(--panel)), var(--panel));
+    aspect-ratio: 16 / 10; position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--accent) 25%, var(--panel));
+    border-bottom: 3px solid var(--accent);
   }
+  .art img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .3s ease;
+  }
+  .card:hover .art img { transform: scale(1.04); }
   .art span {
-    position: absolute; right: 18px; bottom: 8px; font-size: 56px; line-height: 1;
-    filter: drop-shadow(0 4px 10px rgba(0,0,0,.35));
+    position: absolute; left: 12px; top: 12px; font-size: 22px; line-height: 1;
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: rgba(20, 18, 26, .72); border-radius: 12px;
+    backdrop-filter: blur(4px);
   }
   .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
   .tag {
@@ -94,7 +100,10 @@
   footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
   footer a { color: var(--text); }
 
-  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .art img { transition: none; }
+    .card:hover, .card:hover .art img { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -151,7 +160,10 @@
     card.dataset.group = g.group;
     card.style.setProperty("--accent", g.accent);
     card.innerHTML = `
-      <div class="art" aria-hidden="true"><span>${g.emoji}</span></div>
+      <div class="art">
+        <img src="img/${g.slug}.webp" alt="Screenshot of ${g.name}" width="800" height="500" loading="lazy">
+        <span aria-hidden="true">${g.emoji}</span>
+      </div>
       <div class="body">
         <span class="tag">${g.tag}</span>
         <h2>${g.name}</h2>
