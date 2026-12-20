@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arcade · bspoly's games</title>
+<meta name="description" content="Free browser games by bspoly. Click one and play, nothing to install.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+<style>
+  :root {
+    --bg: #14121a;
+    --panel: #1d1a25;
+    --panel-hi: #262230;
+    --text: #f2eee6;
+    --muted: #a59fb2;
+    --line: #322d3d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 72px; }
+
+  header { margin-bottom: 40px; }
+  .eyebrow {
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 64px); line-height: 1; margin: 0 0 14px;
+    letter-spacing: -.02em; font-weight: 800;
+  }
+  .lede { color: var(--muted); max-width: 56ch; margin: 0; font-size: 17px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; }
+  .filters button {
+    font: inherit; font-size: 14px; color: var(--muted);
+    background: transparent; border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .filters button:hover { color: var(--text); border-color: #4a4358; }
+  .filters button[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+
+  .grid {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .card {
+    --accent: #888;
+    position: relative; display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); background: var(--panel-hi); }
+  .card[hidden] { display: none; }
+  .art {
+    height: 108px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 85% 0%, color-mix(in srgb, var(--accent) 70%, transparent), transparent 60%),
+      linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, var(--panel)), var(--panel));
+  }
+  .art span {
+    position: absolute; right: 18px; bottom: 8px; font-size: 56px; line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.35));
+  }
+  .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .tag {
+    align-self: flex-start; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.01em; }
+  .card p { margin: 0 0 18px; color: var(--muted); font-size: 15px; flex: 1; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .play {
+    flex: 1; text-align: center; text-decoration: none; font-weight: 700;
+    color: #15121b; background: var(--accent);
+    padding: 10px 16px; border-radius: 10px;
+  }
+  .play::after { content: ""; position: absolute; inset: 0; }
+  .play:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .code {
+    position: relative; z-index: 1;
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  }
+  .code:hover { color: var(--text); border-color: #4a4358; }
+
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">bspoly's games</p>
+    <h1>The Arcade</h1>
+    <p class="lede">Ten games that run right in your browser. Pick one and play: nothing to install, no sign-up. Your progress saves on your own device.</p>
+    <div class="filters" role="group" aria-label="Filter games">
+      <button type="button" aria-pressed="true" data-filter="all">All</button>
+      <button type="button" aria-pressed="false" data-filter="strategy">Strategy</button>
+      <button type="button" aria-pressed="false" data-filter="sim">Simulation</button>
+      <button type="button" aria-pressed="false" data-filter="action">Action</button>
+      <button type="button" aria-pressed="false" data-filter="cosy">Cosy</button>
+    </div>
+  </header>
+
+  <main class="grid" id="games"></main>
+
+  <footer>
+    Made by <a href="https://github.com/bspoly">bspoly</a>. Each game's code is on GitHub if you're curious how it works.
+  </footer>
+</div>
+
+<script>
+  const GAMES = [
+    { name: "MiniRacer", slug: "MiniRacer", emoji: "🏎️", accent: "#ff6b4a", tag: "Racing", group: "action",
+      blurb: "Top-down racing with GT3 cars, 23 tracks, weather, night races, AI rivals with grudges, championships and a full career." },
+    { name: "STARLANCE", slug: "starlance", emoji: "🚀", accent: "#5ab4ff", tag: "Space", group: "action",
+      blurb: "Start as a trader, smuggler, bounty hunter or explorer and carve out a career across a living galaxy." },
+    { name: "Ramparts", slug: "ramparts", emoji: "🏰", accent: "#e0b354", tag: "Siege", group: "strategy",
+      blurb: "Design a castle and hold it against a physics-driven siege, or swap sides and bring the walls down yourself." },
+    { name: "Quiet Hands", slug: "quiet-hands", emoji: "🗝️", accent: "#3fd0a4", tag: "Heist", group: "strategy",
+      blurb: "Case the target, pick your crew, plan every second on a timeline, then watch the job play out and improvise." },
+    { name: "Football GOAT", slug: "football-goat", emoji: "⚽", accent: "#6ee26e", tag: "Management", group: "strategy",
+      blurb: "Take charge of a club in one of seven countries' leagues, scout, trade and tinker with tactics, and build a dynasty." },
+    { name: "Dock Dynasty", slug: "dock-dynasty", emoji: "📦", accent: "#ffa53d", tag: "Tycoon", group: "strategy",
+      blurb: "Start in a cramped harbour unit with $6,000 and three staff, and grow it into a multi-site logistics empire." },
+    { name: "Saga", slug: "saga", emoji: "📜", accent: "#d98a6a", tag: "Kingdom", group: "sim",
+      blurb: "Generate a world, let 500 years of wars, plagues and dynasties unfold, then guide one settlement through what comes next." },
+    { name: "Formicary", slug: "formicary", emoji: "🐜", accent: "#c9925a", tag: "Ant colony", group: "sim",
+      blurb: "You can't command a single ant. Shape a colony by scent, jobs and tunnels, and watch what the superorganism does." },
+    { name: "Terrarium", slug: "terrarium", emoji: "🦎", accent: "#8fcf5a", tag: "Ecosystem", group: "sim",
+      blurb: "An island of grazers, hunters and scavengers that evolve, boom and crash on their own. Change the conditions and watch." },
+    { name: "Knot Today", slug: "knot-today", emoji: "💆", accent: "#f2a7c3", tag: "Cosy", group: "cosy",
+      blurb: "A calm little spa game. Ease the knots out, unwind, and enjoy the quiet. Plays great on a phone." },
+  ];
+
+  const grid = document.getElementById("games");
+  for (const g of GAMES) {
+    const url = `https://bspoly.github.io/${g.slug}/`;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.group = g.group;
+    card.style.setProperty("--accent", g.accent);
+    card.innerHTML = `
+      <div class="art" aria-hidden="true"><span>${g.emoji}</span></div>
+      <div class="body">
+        <span class="tag">${g.tag}</span>
+        <h2>${g.name}</h2>
+        <p>${g.blurb}</p>
+        <div class="actions">
+          <a class="play" href="${url}">Play ${g.name}</a>
+          <a class="code" href="https://github.com/bspoly/${g.slug}" aria-label="${g.name} code on GitHub">Code</a>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  }
+
+  const buttons = document.querySelectorAll(".filters button");
+  buttons.forEach(btn => btn.addEventListener("click", () => {
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    const f = btn.dataset.filter;
+    grid.querySelectorAll(".card").forEach(c => { c.hidden = f !== "all" && c.dataset.group !== f; });
+  }));
+</script>
+</body>
+</html>
